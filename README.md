@@ -255,3 +255,9 @@ Google TV / TV Bro 實機驗收：選自己的玩家 → 筆順小挑戰 → 開
 屬性相剋 icon 優先放大，每組依實際寬高及屬性數量自動縮小至可完整顯示的尺寸。`node scripts/check-type-layout.cjs` 驗證 540p～4K 全部 18 個屬性不需捲動、不裁切，且圖示不會無故縮小（需 Playwright 與 Edge）。
 
 寶可夢資料改為首次進入專區時才載入，首頁不需下載約 924 KB 的圖鑑資料；載入期間可返回，連線失敗可選擇重新載入。
+
+## 注音聽聽看
+
+在「國字」選擇「注音聽聽看」。每題自動播放一個注音，按方向鍵選擇四個答案之一或「再聽一次」，按 OK 確認。每局 60 秒，答對加 10 分，答錯扣 5 秒。查看答案時暫停倒數，按 OK 繼續。
+
+37 個原始 WAV 音檔取自教育部[《國語注音符號手冊》](https://language.moe.gov.tw/001/Upload/files/SITE_CONTENT/M0001/deploy/index.html)的[獨立素材包](https://language.moe.gov.tw/001/Upload/files/SITE_CONTENT/M0001/deploy/bopomofo_materials_20170213.zip)，依 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授權使用，未修改。部署時請一併保留 assets/audio/zhuyin/ 下的檔案及其大小寫。

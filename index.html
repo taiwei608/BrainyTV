@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <meta name="theme-color" content="#111827" />
   <title>Brainy Arena</title>
-  <link rel="stylesheet" href="styles.css?v=20261012-quiz-type-icons" />
+  <link rel="stylesheet" href="styles.css?v=20261220-zhuyin" />
 </head>
 <body>
   <main id="app" class="app-shell">
@@ -66,6 +66,10 @@
         <section class="activity-category" aria-labelledby="chineseActivitiesTitle">
           <h2 id="chineseActivitiesTitle" class="activity-category-title">國字</h2>
           <div class="game-cards focus-grid">
+            <button class="game-card zhuyin-card" data-game="zhuyin">
+              <span class="game-icon" aria-hidden="true">ㄅ</span>
+              <span class="game-copy"><strong>注音聽聽看</strong><small>ㄅㄆㄇㄈ・聽音四選一</small></span>
+            </button>
             <button class="game-card stroke-card" data-action="open-stroke-game">
               <span class="game-icon" aria-hidden="true">永</span>
               <span class="game-copy"><strong>筆順小挑戰</strong><small>看位置，找下一筆</small></span>
@@ -121,6 +125,11 @@
         <div class="settings-layout">
           <div class="settings-controls">
             <div class="fixed-duration"><span>每局時間</span><strong>60 秒</strong></div>
+            <div id="zhuyinRules" class="hidden">
+              <p>聽一聽，從四個注音裡選出正確的符號。想再聽一次，按方向鍵選「再聽一次」就可以了。</p>
+              <p>答對加 10 分，答錯扣 5 秒。看完答案按 OK 換題，答錯的注音會多練習。</p>
+              <small>發音取自教育部《國語注音符號手冊》 · CC BY 4.0</small>
+            </div>
             <p id="pokemonNameRules" class="hidden">看圖片猜名稱，帕底亞圖鑑 400 隻寶可夢四選一。每局 60 秒，答對得 10 分，答錯扣 5 秒，錯題加強練習。圖片需要網路，載入時暫停倒數。</p><p id="pokemonQuizRules" class="hidden">18 種單一屬性，選出攻擊的傷害倍率。答對得 10 分，答錯扣 5 秒；曾答錯的題目會加強練習。依一般屬性表計算，不包含特性、道具或太晶化。</p><div id="levelSetting" class="setting-block">
               <span class="setting-label">數字範圍</span>
               <div class="segmented focus-grid" id="levelOptions">
@@ -185,6 +194,7 @@
       <div class="question-wrap">
         <p id="questionMeta" class="question-meta">第 1 題</p>
         <h2 id="questionText" class="question-text">6 × 7 = ?</h2>
+        <button id="replayZhuyin" class="btn secondary hidden" data-action="replay-zhuyin">🔊 再聽一次</button>
         <img id="pokemonQuestionImage" class="pokemon-question-image hidden" alt="請辨認圖片中的寶可夢" width="240" height="240"><button id="pokemonImageRetry" class="btn secondary hidden" type="button">重新載入圖片</button><div id="feedback" class="feedback" aria-live="polite"></div>
       </div>
 
@@ -283,6 +293,6 @@
   <script src="stroke-data.js?v=20260921" onerror="this.remove()"></script>
   <script src="stroke-game.js?v=20260922-auto-advance"></script>
   <script src="pokemon.js?v=20261012-quiz-type-icons"></script>
-  <script src="app.js?v=20261012-quiz-type-icons"></script>
+  <script src="app.js?v=20261220-zhuyin"></script>
 </body>
 </html>

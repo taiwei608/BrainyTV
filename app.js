@@ -3,6 +3,7 @@ const STORAGE_KEY = 'family-learning-tv-v1';
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 const GAME_DEFINITIONS = {
+  zhuyin: { label: '注音聽聽看', symbol: 'ㄅ', levels: ['symbols'] },
   pokemonNames: { label: '看圖猜寶可夢', symbol: '◉', levels: ['names'] },
   pokemonTypes: { label: '屬性相剋測驗', symbol: '◉', levels: ['types'] },
   multiplication: { label: '九九乘法', symbol: '×', levels: ['all'] },
@@ -12,6 +13,7 @@ const GAME_DEFINITIONS = {
 };
 
 const LEVEL_DEFINITIONS = {
+  symbols: { label: '37 個注音符號' },
   names: { label: '帕底亞圖鑑 400 隻' },
   types: { label: '單一屬性' },
   all: { label: '九九乘法', min: 2, max: 9 },
@@ -218,6 +220,7 @@ function updateDailyHighScore(record, score) {
 
 function createProgressMap() {
   return {
+    zhuyin: { symbols: emptyRecord() },
     pokemonNames: { names: emptyRecord() },
     multiplication: { all: emptyRecord() },
     addition: { ones: emptyRecord(), tens: emptyRecord(), hundreds: emptyRecord() },
@@ -263,6 +266,7 @@ function playerRecord(player, gameType = state.settings.gameType, level = select
 }
 
 function selectedLevel(gameType = state.settings.gameType) {
+  if (gameType === 'zhuyin') return 'symbols';
   if (gameType === 'pokemonNames') return 'names';
   if (gameType === 'pokemonTypes') return 'types';
   return gameType === 'multiplication' ? 'all' : state.settings.level;
@@ -402,6 +406,7 @@ function renderSettings() {
   const player = currentPlayer();
   document.getElementById('settingsTitle').textContent = `${definition.label}設定`;
   document.getElementById('levelSetting').classList.toggle('hidden', GAME_DEFINITIONS[gameType].levels.length === 1);
+  document.getElementById('zhuyinRules').classList.toggle('hidden', gameType !== 'zhuyin');
   document.getElementById('pokemonQuizRules').classList.toggle('hidden', gameType !== 'pokemonTypes');
   document.getElementById('pokemonNameRules').classList.toggle('hidden', gameType !== 'pokemonNames');
   document.getElementById('multiplicationTableSetting').classList.toggle('hidden', gameType !== 'multiplication');
@@ -528,6 +533,7 @@ function renderScoreHistory(player, gameType) {
 }
 
 function showScreen(name) {
+  if (name !== 'game') stopZhuyin();
   if (name !== 'listening') Listening.stop();
   if (name !== 'strokeGame') StrokeGame.leaveScreen();
   if (name === 'games') renderGameLeaderboards();
@@ -567,7 +573,7 @@ function startGame() {
 
   clearInterval(timerId);
   timerId = setInterval(() => {
-    if (!game || game.answered || game.paused || game.imageLoading) return;
+    if (!game || game.answered || game.paused || game.audioPending || game.imageLoading) return;
     game.timeLeft = Math.max(0, game.timeLeft - 1);
     updateHud();
     if (game.timeLeft <= 0) finishGame();
@@ -602,6 +608,15 @@ function nextQuestion() {
 
   renderChoices();
   renderPokemonQuestionImage();
+  const listening = game.gameType === 'zhuyin';
+  screens.game.classList.toggle('zhuyin-quiz', listening);
+  const replay = document.getElementById('replayZhuyin');
+  replay.classList.toggle('hidden', !listening);
+  replay.disabled = false;
+  if (listening) {
+    game.audioPending = true;
+    playZhuyin();
+  }
 }
 
 function renderPokemonQuestionImage() {
@@ -650,7 +665,57 @@ function renderPokemonQuestionImage() {
   load();
 }
 
+// The order matches F1.WAV through F37.WAV in the Ministry of Education handbook.
+const ZHUYIN = [...'ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦㄧㄨㄩ'];
+let zhuyinAudio = null;
+let zhuyinTimeout = null;
+
+function stopZhuyin() {
+  if (!zhuyinAudio) return;
+  clearTimeout(zhuyinTimeout);
+  zhuyinAudio.pause();
+  zhuyinAudio = null;
+}
+
+function playZhuyin() {
+  if (game?.gameType !== 'zhuyin' || game.answered || game.paused) return;
+  stopZhuyin();
+  const audio = new Audio(game.current.sound);
+  zhuyinAudio = audio;
+  const feedback = document.getElementById('feedback');
+  const replay = document.getElementById('replayZhuyin');
+  if (game.audioPending) feedback.textContent = '正在載入聲音…';
+  function failed() {
+    if (zhuyinAudio !== audio) return;
+    stopZhuyin();
+    game.audioPending = true;
+    feedback.textContent = '聲音播放失敗，倒數暫停。請按「再聽一次」。';
+    if (!game.paused) focusWithoutScroll(replay);
+  }
+  zhuyinTimeout = setTimeout(failed, 10000);
+  audio.onerror = failed;
+  audio.onplaying = () => {
+    if (zhuyinAudio !== audio) return;
+    clearTimeout(zhuyinTimeout);
+    game.audioPending = false;
+    feedback.textContent = '';
+    if (!game.paused && document.activeElement === replay) focusFirst(document.getElementById('choiceArea'));
+  };
+  audio.play()?.catch(failed);
+}
+
+function generateZhuyinQuestion(record) {
+  const weights = ZHUYIN.map(symbol => questionWeight(record.questionStats[symbol] || {}));
+  let pick = Math.random() * weights.reduce((sum, weight) => sum + weight, 0);
+  const index = Math.max(0, weights.findIndex(weight => (pick -= weight) <= 0));
+  const answer = ZHUYIN[index];
+  const others = shuffle(ZHUYIN.filter(symbol => symbol !== answer)).slice(0, 3);
+  return { key: answer, answer, prompt: '你聽到哪個注音？', sound: `assets/audio/zhuyin/F${index + 1}.WAV`,
+    choices: shuffle([answer, ...others]) };
+}
+
 function generateQuestion(record, gameType, level) {
+  if (gameType === 'zhuyin') return generateZhuyinQuestion(record);
   if (gameType === 'pokemonNames') return generatePokemonNameQuestion(record);
   if (gameType === 'pokemonTypes') return generatePokemonQuestion(record);
   if (gameType !== 'multiplication') return generateArithmeticQuestion(record, gameType, level);
@@ -782,7 +847,7 @@ function renderChoices() {
 }
 
 function makeChoiceOptions(question) {
-  if (question.pokemonName) return question.choices;
+  if (question.choices) return question.choices;
   if (question.pokemonType) return shuffle([0, 0.5, 1, 2]);
   const answer = question.answer;
   const values = new Set([answer]);
@@ -802,9 +867,13 @@ function pokemonAnswerLabel(value) {
 }
 
 function submitAnswer(value, sourceButton) {
-  if (!game || game.answered || game.imageLoading) return;
+  if (!game || game.answered || game.paused || game.audioPending || game.imageLoading) return;
   if (Date.now() < game.answerUnlockAt) return;
   game.answered = true;
+  if (game.gameType === 'zhuyin') {
+    stopZhuyin();
+    document.getElementById('replayZhuyin').disabled = true;
+  }
   const correct = value === game.current.answer;
   playAnswerSound(correct);
   const player = currentPlayer();
@@ -844,8 +913,7 @@ function submitAnswer(value, sourceButton) {
   }
 
   document.querySelectorAll('.answer-btn').forEach(btn => {
-    const v = Number(btn.dataset.answerValue);
-    if (v === game.current.answer) btn.classList.add('correct');
+    if (btn.dataset.answerValue === String(game.current.answer)) btn.classList.add('correct');
     else if (btn === sourceButton) btn.classList.add('wrong');
   });
 
@@ -1267,6 +1335,7 @@ document.addEventListener('click', event => {
   if (action === 'back-games') showScreen('games');
   if (action === 'open-multiplication-table') openMultiplicationTable();
   if (action === 'close-multiplication-table') closeMultiplicationTable();
+  if (action === 'replay-zhuyin') playZhuyin();
   if (action === 'start-game') startGame();
   if (action === 'exit-game') openExitConfirmation();
   if (action === 'continue-game') closeExitConfirmation();

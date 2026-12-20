@@ -553,3 +553,12 @@ button { transition: transform .12s ease, outline-color .12s ease, box-shadow .1
 #pokemonNameRules { font-size: clamp(20px, 2.5vh, 28px); line-height: 1.6; }
 .leaderboard-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .poke-home { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.game-card.zhuyin-card { background: linear-gradient(120deg,#0f766e,#164e83); border-color: #5eead4; }
+#zhuyinRules { font-size: clamp(18px,2.8vh,28px); line-height: 1.5; }
+#zhuyinRules p { margin-bottom: .6em; }
+#zhuyinRules small { color: var(--text-soft); }
+.zhuyin-quiz .question-text { font-size: clamp(28px,5.6vh,60px); line-height: 1.25; }
+#replayZhuyin { min-height: 0; padding: .3em 1em; margin: .8vh auto 1.2vh; font-size: clamp(18px,3.2vh,34px); }
+.zhuyin-quiz .answer-btn { font-size: clamp(42px,12vh,132px); line-height: 1; }
+#replayZhuyin:disabled { visibility: hidden; }
