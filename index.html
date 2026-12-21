@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <meta name="theme-color" content="#111827" />
   <title>Brainy Arena</title>
-  <link rel="stylesheet" href="styles.css?v=20261220-mic" />
+  <link rel="stylesheet" href="styles.css?v=20261220-match" />
 </head>
 <body>
   <main id="app" class="app-shell">
@@ -47,9 +47,31 @@
         <div class="inline-actions">
           <button class="btn primary" id="micStart">開始收音</button>
           <button class="btn secondary" id="micSpeech">測試中文辨識</button>
+          <button class="btn secondary" data-action="match-open">注音發音比對</button>
           <button class="btn secondary" data-action="mic-back">返回首頁</button>
         </div>
         <p class="mic-note">收音只在本機測量音量，30 秒後自動停止，不儲存錄音。中文辨識可能由瀏覽器傳送語音到雲端，請由大人試唸「ㄅ、ㄆ、ㄇ、ㄈ」。</p>
+      </div>
+    </section>
+
+    <section id="matchScreen" class="screen" aria-labelledby="matchTitle">
+      <header class="topbar"><h1 id="matchTitle">注音發音比對</h1><span class="player-badge">實驗版 · 僅在本機處理</span></header>
+      <div class="match-body">
+        <div class="panel match-prompt"><h2>請唸出</h2><strong id="matchSymbol"></strong></div>
+        <div class="panel match-results">
+          <h2>最接近的三個音</h2>
+          <div id="matchRanks" aria-live="polite"></div>
+          <p>相似度只用來排序，不代表答對機率或發音分數。</p>
+        </div>
+      </div>
+      <progress id="matchLevel" value="0" max="100" aria-label="即時音量"></progress>
+      <p id="matchMessage" role="status"></p>
+      <div class="inline-actions">
+        <button class="btn primary" id="matchRecord">開始收音</button>
+        <button class="btn secondary" id="matchListen">聽標準音</button>
+        <button class="btn secondary" id="matchF">練習ㄈ</button>
+        <button class="btn secondary" id="matchNext">換一個</button>
+        <button class="btn secondary" data-action="match-back">返回測試</button>
       </div>
     </section>
 
@@ -312,6 +334,8 @@
   <script src="stroke-game.js?v=20260922-auto-advance"></script>
   <script src="pokemon.js?v=20261012-quiz-type-icons"></script>
   <script src="mic.js?v=20261220"></script>
-  <script src="app.js?v=20261220-mic"></script>
+  <script src="zhuyin-match.js?v=1"></script>
+  <script src="match-lab.js?v=1"></script>
+  <script src="app.js?v=20261220-match"></script>
 </body>
 </html>
