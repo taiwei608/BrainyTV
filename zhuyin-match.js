@@ -83,6 +83,31 @@ const ZhuyinMatch = (() => {
       return { index, cost, similarity: Math.round(100/(1+cost)) };
     }).sort((a,b) => a.cost-b.cost).slice(0,3);
   }
-  return {features,rank};
+  // Convert the device's native PCM to the same bandwidth as the handbook.
+  function resample(pcm, rate) {
+    if (rate === 16000) return pcm;
+    const step = rate / 16000, cutoff = Math.min(1,1/step);
+    const out = new Float32Array(Math.floor(pcm.length/step));
+    const kernels = new Map();
+    for (let i = 0; i < out.length; i++) {
+      const center = Math.floor(i*step);
+      const phase = Math.round((i*step-center)*1024);
+      if (!kernels.has(phase)) {
+        const taps = vector(33, j => {
+          const t = j-16-phase/1024;
+          const sinc = t === 0 ? cutoff : Math.sin(Math.PI*cutoff*t)/(Math.PI*t);
+          return sinc * (.5+.5*Math.cos(Math.PI*t/17));
+        });
+        const gain = taps.reduce((a,b) => a+b,0);
+        kernels.set(phase,taps.map(v => v/gain));
+      }
+      const taps = kernels.get(phase);
+      let sum = 0;
+      for (let j=0; j<taps.length; j++) sum += taps[j]*(pcm[center+j-16] || 0);
+      out[i] = sum;
+    }
+    return out;
+  }
+  return {features,rank,resample};
 })();
 if (typeof module !== 'undefined') module.exports = ZhuyinMatch;

@@ -1,21 +1,17 @@
-const {features, rank} = require('./zhuyin-match.js');
+const {features, rank, resample} = require('./zhuyin-match.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
-// Read the handbook's stereo PCM fixtures and average samples into 16 kHz bins.
+// Read the handbook's stereo PCM fixtures and use the microphone resampler.
 function sample(number) {
   const bytes = fs.readFileSync('assets/audio/zhuyin/F' + number + '.WAV');
   const start = bytes.indexOf('data') + 8;
   const rate = bytes.readUInt32LE(24);
   const stride = bytes.readUInt16LE(32);
   const size = bytes.readUInt32LE(start-4);
-  const ratio = rate / 16000;
-  const pcm = new Float32Array(Math.floor(size / stride / ratio));
-  for (let i=0; i<pcm.length; i++) {
-    const lo = Math.floor(i*ratio), hi = Math.floor((i+1)*ratio);
-    for (let j=lo; j<hi; j++) pcm[i] += bytes.readInt16LE(start+j*stride) / (32768*(hi-lo));
-  }
-  return pcm;
+  const pcm = new Float32Array(size/stride);
+  for (let i=0; i<pcm.length; i++) pcm[i] = bytes.readInt16LE(start+i*stride)/32768;
+  return resample(pcm,rate);
 }
 const clips = Array.from({length:37}, (_,i) => sample(i+1));
 const bank = clips.map(features);
@@ -32,3 +28,15 @@ clips.forEach((clip,index) => {
   assert.ok(results.every(item => item.similarity >= 0 && item.similarity <= 100));
 });
 console.log('PASS: silence, short impulse and 37 volume-scaled reference clips with padding.');
+
+const sandbox = { window: {} };
+require('node:vm').runInNewContext(fs.readFileSync('zhuyin-bank.js','utf8'),sandbox);
+const packed = sandbox.window.ZhuyinBank;
+assert.equal(JSON.stringify(packed), JSON.stringify(require('./scripts/build-zhuyin-bank.cjs').build()));
+clips.forEach((clip,i) => assert.equal(rank(clip,packed)[0].index,i));
+for (const rate of [44100,48000]) {
+  const pcm = Float32Array.from({length:rate},(_,i)=>Math.sin(2*Math.PI*440*i/rate));
+  const converted = resample(pcm,rate);
+  assert.equal(converted.length,16000);
+  assert.ok(converted.slice(20,-20).every((x,i)=>Math.abs(x-Math.sin(2*Math.PI*440*(i+20)/16000))<.01));
+}
