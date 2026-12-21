@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <meta name="theme-color" content="#111827" />
   <title>Brainy Arena</title>
-  <link rel="stylesheet" href="styles.css?v=20261220-zhuyin" />
+  <link rel="stylesheet" href="styles.css?v=picture-history1" />
 </head>
 <body>
   <main id="app" class="app-shell">
@@ -66,6 +66,10 @@
         <section class="activity-category" aria-labelledby="chineseActivitiesTitle">
           <h2 id="chineseActivitiesTitle" class="activity-category-title">國字</h2>
           <div class="game-cards focus-grid">
+            <button class="game-card picture-card" data-action="open-pictures">
+              <span class="game-icon" aria-hidden="true">ㄆ</span>
+              <span class="game-copy"><strong>注音找朋友</strong><small>聽口訣・看注音選寶可夢</small></span>
+            </button>
             <button class="game-card zhuyin-card" data-game="zhuyin">
               <span class="game-icon" aria-hidden="true">ㄅ</span>
               <span class="game-copy"><strong>注音聽聽看</strong><small>ㄅㄆㄇㄈ・聽音四選一</small></span>
@@ -116,6 +120,44 @@
       <audio id="listeningAudio" preload="none"></audio>
     </section>
 
+    <section id="picturesScreen" class="screen" aria-labelledby="picturesTitle">
+      <header class="topbar"><h1 id="picturesTitle">注音找朋友</h1><div id="pictureBest" class="player-badge"></div></header>
+      <div class="picture-dashboard">
+      <div class="panel pic-menu">
+        <h2>今天練哪一組？</h2>
+        <div id="pictureGroups"></div>
+        <p id="pictureInfo"></p>
+        <div class="inline-actions">
+          <button class="btn primary" id="learnPictures">看圖聽口訣</button>
+          <button class="btn secondary" id="pictureOrder">順序學習</button>
+          <button class="btn primary" id="playPictures">四選一挑戰</button>
+          <button class="btn secondary" data-action="back-games">返回活動</button>
+        </div>
+      </div>
+      <aside class="scoreboard" aria-label="注音找朋友歷史成績">
+        <div class="scoreboard-heading"><strong>歷史成績</strong></div>
+        <div id="pictureScores" class="scoreboard-rows"></div>
+        <section id="pictureHistory" class="history-panel" aria-labelledby="pictureHistoryTitle">
+          <div class="history-heading"><strong id="pictureHistoryTitle"></strong><span></span></div>
+          <div class="score-history"></div>
+        </section>
+      </aside>
+      </div>
+    </section>
+    <section id="cardsScreen" class="screen" aria-label="看圖聽口訣">
+      <header class="topbar"><h1>看圖聽口訣</h1><div id="picturePage" class="player-badge"></div></header>
+      <div class="pic-stage">
+        <div class="panel"><strong id="pictureLetter"></strong></div>
+        <div class="panel"><div id="pictureArt"></div><div id="pictureName"></div><div id="pictureSound"></div></div>
+      </div>
+      <p id="pictureHint" role="status"></p>
+      <div class="inline-actions">
+        <button class="btn secondary" id="picturePrev">◀ 上一個</button>
+        <button class="btn primary" id="pictureReplay">再聽一次</button>
+        <button class="btn secondary" id="pictureNext">下一個 ▶</button>
+      </div>
+      <button class="btn secondary" data-action="open-pictures">返回選組</button>
+    </section>
     <section id="settingsScreen" class="screen" aria-labelledby="settingsTitle">
       <header class="topbar">
         <div><p class="eyebrow">步驟 3</p><h1 id="settingsTitle">九九乘法設定</h1></div>
@@ -153,7 +195,7 @@
               <strong id="scoreboardTitle">—</strong>
             </div>
             <div id="scoreboardRows" class="scoreboard-rows"></div>
-            <section class="history-panel" aria-labelledby="historyTitle">
+            <section id="settingsHistory" class="history-panel" aria-labelledby="historyTitle">
               <div class="history-heading">
                 <strong id="historyTitle">近 14 天每日最高分</strong>
                 <span id="historySummary"></span>
@@ -218,6 +260,7 @@
       </div>
       <div class="result-actions focus-grid">
         <button class="btn primary" data-action="play-again">再玩一次</button>
+        <button class="btn secondary hidden" id="pictureReturn" data-action="open-pictures">返回選組</button>
         <button class="btn secondary" data-action="back-home">回首頁</button>
       </div>
     </section>
@@ -293,6 +336,8 @@
   <script src="stroke-data.js?v=20260921" onerror="this.remove()"></script>
   <script src="stroke-game.js?v=20260922-auto-advance"></script>
   <script src="pokemon.js?v=20261012-quiz-type-icons"></script>
-  <script src="app.js?v=20261220-zhuyin"></script>
+  <script src="picture-words.js?v=2"></script>
+  <script src="picture-game.js?v=history1"></script>
+  <script src="app.js?v=picture-history1"></script>
 </body>
 </html>

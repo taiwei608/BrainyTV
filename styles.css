@@ -562,3 +562,58 @@ button { transition: transform .12s ease, outline-color .12s ease, box-shadow .1
 #replayZhuyin { min-height: 0; padding: .3em 1em; margin: .8vh auto 1.2vh; font-size: clamp(18px,3.2vh,34px); }
 .zhuyin-quiz .answer-btn { font-size: clamp(42px,12vh,132px); line-height: 1; }
 #replayZhuyin:disabled { visibility: hidden; }
+
+/* 注音找朋友 */
+#gamesScreen .games-section { overflow-y:auto; scroll-padding:18px; }
+#gamesScreen .leaderboard-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.game-card.picture-card { background:linear-gradient(120deg,#a23d61,#6331aa); border-color:#f9a8d4; }
+#picturesScreen.active,#cardsScreen.active { display:flex; flex-direction:column; justify-content:center; gap:2vh; }
+#picturesScreen h1,#cardsScreen h1 { font-size:5.6vh; }
+.picture-dashboard { display:grid; grid-template-columns: 56fr 44fr; gap:1.5vw; min-height:0; }
+.pic-menu { min-width:0; padding:2.5vh 1.5vw; }
+.picture-dashboard .scoreboard { padding:2.5vh 1.4vw; }
+.picture-dashboard .scoreboard-row { grid-template-columns:1fr 1fr; font-size:min(1.45vw,2.6vh); }
+.picture-dashboard .score-details { font-size:.93em; }
+.picture-dashboard .history-heading { flex-wrap:wrap; gap:4px 10px; align-items:baseline; }
+.picture-dashboard .history-day { grid-template-rows:auto 6vh auto auto; padding: .5vh 0; }
+.picture-dashboard .history-bar-wrap { height:6vh; }
+.picture-dashboard .history-score { font-size:2vh; }
+.picture-dashboard .history-date,.picture-dashboard .history-change { font-size:1.7vh; }
+#picturesScreen .pic-menu .inline-actions { display:grid; grid-template-columns:1fr 1fr; gap:1.5vh 1vw; }
+#picturesScreen #pictureGroups button { font-size:min(1.78vw,3.5vh); }
+#picturesScreen #pictureInfo { font-size:min(1.4vw,2.5vh); }
+@media (max-aspect-ratio: 1/1) {
+  #picturesScreen.active { justify-content:flex-start; overflow-y:auto; }
+  .picture-dashboard { grid-template-columns:1fr; }
+  #picturesScreen #pictureGroups button,#picturesScreen .pic-menu .btn { font-size:3vw; }
+  #picturesScreen #pictureInfo,.picture-dashboard .scoreboard-row { font-size:2.5vw; }
+}
+.pic-menu h2 { font-size:3.8vh; margin-bottom:2vh; }
+#pictureGroups { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:1.7vh 1.1vw; }
+#pictureGroups button { font-size:min(2.5vw,4.3vh); display:grid; gap:.6vh; place-items:center; padding:1.4vh 0; background:#253651; border:2px solid #526786; line-height:1.3; }
+#pictureGroups small { font-size:2.3vh; color:#b1d4fd; }
+#pictureGroups button:last-child { grid-column:1/-1; display:flex; gap:2vw; justify-content:center; font-size:3.5vh; }
+#pictureGroups button[aria-pressed=true] { background:#125b69; border-color:#5eead4; }
+#pictureGroups button[aria-pressed=true] small { color:#99f6e4; }
+#pictureInfo,#pictureHint { color:#ccdef4; font-size:2.8vh; text-align:center; margin:2.2vh 0; }
+#pictureInfo,#pictureBest { white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
+#cardsScreen .inline-actions,#picturesScreen .inline-actions { justify-content:center; margin:0; gap:1.4vw; }
+#cardsScreen .btn,#picturesScreen .btn { font-size:3vh; padding:1.5vh 1.8vw; }
+#cardsScreen > button { align-self:center; }
+.pic-stage { display:grid; grid-template-columns:1fr 1fr; gap:2vw; height:55vh; }
+.pic-stage .panel { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0; gap:1.2vh; }
+.pic-stage .panel:first-child,#gameScreen.picture-quiz .question-wrap { background:linear-gradient(140deg,#12445e,#273878); }
+#pictureLetter { font-size:min(35vw,38vh); line-height:1; color:#a5f3fc; }
+#pictureArt { display:grid; place-items:center; height:30vh; font-size:6vh; }
+#pictureName { font-weight:900; font-size:7vh; line-height:1.2; letter-spacing:.1em; }
+#pictureSound { font-size:5vh; }
+.pic-stage mark { background:none; color:#fcd34d; }
+#pictureHint { margin:0; }
+#gameScreen.picture-quiz.active { grid-template-columns: 39fr 61fr; grid-template-rows:auto auto minmax(0,1fr) auto; gap:2vh 2vw; }
+.picture-quiz .game-hud,.picture-quiz .timer-track,.picture-quiz .game-footer { grid-column:1/-1; }
+#gameScreen.picture-quiz .question-wrap { display:flex; flex-direction:column; justify-content:space-evenly; align-items:center; border-radius:3vh; }
+.picture-quiz .question-meta { font-size:2.6vh; line-height:1.3; }
+.picture-quiz .question-text { color:#a5f3fc; font-size:min(29vw,36vh); line-height:1.05; }
+.picture-quiz .feedback { font-size:3.3vh; line-height:1.4; min-height:3em; padding:0 1vw; }
+.picture-quiz .answer-btn { font-size:5vh; padding:0; line-height:1.2; }
+#pictureArt img,.picture-quiz .answer-btn img { max-height:25vh; max-width:22vw; object-fit:contain; }

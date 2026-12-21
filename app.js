@@ -3,6 +3,7 @@ const STORAGE_KEY = 'family-learning-tv-v1';
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 const GAME_DEFINITIONS = {
+  pictures: { label: '注音找朋友', symbol: 'ㄆ', levels: ['mixed','ㄅㄆㄇㄈ','ㄉㄊㄋㄌ','ㄍㄎㄏ','ㄐㄑㄒ','ㄓㄔㄕㄖ','ㄗㄘㄙ','ㄧㄨㄩ','ㄚㄛㄜㄝ','ㄞㄟㄠㄡ','ㄢㄣㄤㄥㄦ'] },
   zhuyin: { label: '注音聽聽看', symbol: 'ㄅ', levels: ['symbols'] },
   pokemonNames: { label: '看圖猜寶可夢', symbol: '◉', levels: ['names'] },
   pokemonTypes: { label: '屬性相剋測驗', symbol: '◉', levels: ['types'] },
@@ -13,6 +14,7 @@ const GAME_DEFINITIONS = {
 };
 
 const LEVEL_DEFINITIONS = {
+  mixed: { label: '全部 37 音' },
   symbols: { label: '37 個注音符號' },
   names: { label: '帕底亞圖鑑 400 隻' },
   types: { label: '單一屬性' },
@@ -22,6 +24,7 @@ const LEVEL_DEFINITIONS = {
   hundreds: { label: '百位數', min: 100, max: 999 }
 };
 
+GAME_DEFINITIONS.pictures.levels.slice(1).forEach(group => { LEVEL_DEFINITIONS[group] = {label:group}; });
 const defaultState = {
   players: [],
   currentPlayerId: null,
@@ -37,6 +40,8 @@ let creatureSample = null;
 let creatureStopTimer = null;
 
 const screens = {
+  pictures: document.getElementById('picturesScreen'),
+  cards: document.getElementById('cardsScreen'),
   pokemon: document.getElementById('pokemonScreen'),
   listeningUnits: document.getElementById('listeningUnitsScreen'),
   listening: document.getElementById('listeningScreen'),
@@ -266,6 +271,7 @@ function playerRecord(player, gameType = state.settings.gameType, level = select
 }
 
 function selectedLevel(gameType = state.settings.gameType) {
+  if (gameType === 'pictures') return PictureGame.group();
   if (gameType === 'zhuyin') return 'symbols';
   if (gameType === 'pokemonNames') return 'names';
   if (gameType === 'pokemonTypes') return 'types';
@@ -360,7 +366,8 @@ function renderGameLeaderboards() {
     `;
 
     const levels = card.querySelector('.leaderboard-levels');
-    definition.levels.forEach(level => {
+    const ranked = gameType === 'pictures' ? ['mixed'] : definition.levels;
+    ranked.forEach(level => {
       const result = leaderboardResult(gameType, level);
       const row = document.createElement('div');
       row.className = 'leaderboard-entry';
@@ -455,12 +462,11 @@ function closeMultiplicationTable() {
   requestAnimationFrame(() => focusWithoutScroll(document.querySelector('[data-action="open-multiplication-table"]')));
 }
 
-function renderScoreboardRows(player, gameType) {
-  const root = document.getElementById('scoreboardRows');
+function renderScoreboardRows(player, gameType, root = document.getElementById('scoreboardRows'), levels = GAME_DEFINITIONS[gameType].levels) {
   root.innerHTML = '';
   if (!player) return;
 
-  GAME_DEFINITIONS[gameType].levels.forEach(level => {
+  levels.forEach(level => {
     const record = playerRecord(player, gameType, level);
     const row = document.createElement('div');
     row.className = 'scoreboard-row' + (level === selectedLevel(gameType) ? ' selected' : '');
@@ -488,9 +494,9 @@ function renderScoreboardRows(player, gameType) {
   });
 }
 
-function renderScoreHistory(player, gameType) {
-  const root = document.getElementById('scoreHistory');
-  const summary = document.getElementById('historySummary');
+function renderScoreHistory(player, gameType, panel = document.getElementById('settingsHistory')) {
+  const root = panel.querySelector('.score-history');
+  const summary = panel.querySelector('.history-heading span');
   root.innerHTML = '';
   summary.textContent = '';
   if (!player) return;
@@ -502,7 +508,7 @@ function renderScoreHistory(player, gameType) {
     .sort(([a], [b]) => a.localeCompare(b));
   const recent = entries.slice(-14);
 
-  document.getElementById('historyTitle').textContent = `${LEVEL_DEFINITIONS[level].label}・最近 14 次紀錄`;
+  panel.querySelector('.history-heading strong').textContent = `${LEVEL_DEFINITIONS[level].label}・每日最高分（最近 14 筆）`;
   summary.textContent = entries.length ? `共保存 ${entries.length} 天` : '完成一局後開始累積';
 
   if (!recent.length) {
@@ -533,6 +539,7 @@ function renderScoreHistory(player, gameType) {
 }
 
 function showScreen(name) {
+  PictureGame.stop();
   if (name !== 'game') stopZhuyin();
   if (name !== 'listening') Listening.stop();
   if (name !== 'strokeGame') StrokeGame.leaveScreen();
@@ -581,6 +588,7 @@ function startGame() {
 }
 
 function nextQuestion() {
+  PictureGame.stop();
   if (!game || game.timeLeft <= 0) return finishGame();
   game.answered = false;
   game.finishAfterFeedback = false;
@@ -599,6 +607,7 @@ function nextQuestion() {
     question.innerHTML = `<span class="quiz-type-matchup">${typeLabel(game.current.attackType)}<span class="quiz-attack-arrow"><span>攻擊</span><span aria-hidden="true">→</span></span>${typeLabel(game.current.defenseType)}</span><span class="quiz-type-prompt">傷害是幾倍？</span>`;
   }
   screens.game.classList.toggle('pokemon-quiz', game.gameType === 'pokemonTypes');
+  screens.game.classList.toggle('picture-quiz', game.gameType === 'pictures');
   screens.game.classList.toggle('pokemon-name-quiz', game.gameType === 'pokemonNames');
   document.getElementById('feedback').textContent = '';
   document.getElementById('feedback').className = 'feedback';
@@ -715,6 +724,7 @@ function generateZhuyinQuestion(record) {
 }
 
 function generateQuestion(record, gameType, level) {
+  if (gameType === 'pictures') return PictureGame.question(record, level, game.current?.answer);
   if (gameType === 'zhuyin') return generateZhuyinQuestion(record);
   if (gameType === 'pokemonNames') return generatePokemonNameQuestion(record);
   if (gameType === 'pokemonTypes') return generatePokemonQuestion(record);
@@ -840,6 +850,7 @@ function renderChoices() {
     btn.className = 'answer-btn';
     btn.textContent = game.current.pokemonName ? window.POKEMON_DATA.species.find(s => s.id === value).name : game.current.pokemonType ? pokemonAnswerLabel(value) : value;
     btn.dataset.answerValue = String(value);
+    if (game.current.picture) PictureGame.drawChoice(btn, value);
     btn.addEventListener('click', () => submitAnswer(value, btn));
     area.appendChild(btn);
   });
@@ -875,7 +886,7 @@ function submitAnswer(value, sourceButton) {
     document.getElementById('replayZhuyin').disabled = true;
   }
   const correct = value === game.current.answer;
-  playAnswerSound(correct);
+  if (!game.current.picture) playAnswerSound(correct);
   const player = currentPlayer();
   const record = playerRecord(player, game.gameType, game.level);
   const stats = record.questionStats[game.current.key] || { correct: 0, wrong: 0 };
@@ -918,6 +929,7 @@ function submitAnswer(value, sourceButton) {
   });
 
   document.getElementById('remoteHint').textContent = '按 OK 進入下一題';
+  if (game.current.picture) PictureGame.feedback(game.current);
 
 }
 
@@ -957,6 +969,7 @@ function finishGame() {
   document.getElementById('wrongCount').textContent = game.wrong;
   document.getElementById('accuracyText').textContent = `${accuracy}%`;
   document.getElementById('highScoreLabel').textContent = GAME_DEFINITIONS[game.gameType].levels.length === 1 ? '本遊戲最高' : '本級最高';
+  document.getElementById('pictureReturn').classList.toggle('hidden', game.gameType !== 'pictures');
   document.getElementById('highScoreText').textContent = record.highScore;
   const todayHigh = dailyScore(record, 0);
   const yesterdayHigh = dailyScore(record, 1);
@@ -977,14 +990,17 @@ function finishGame() {
 }
 
 function exitGame() {
+  const wasPictures = game?.gameType === 'pictures';
   clearInterval(timerId);
   timerId = null;
   game = null;
+  if (wasPictures) return PictureGame.open();
   renderHome();
   showScreen('players');
 }
 
 function openExitConfirmation() {
+  PictureGame.stop();
   const dialog = document.getElementById('exitDialog');
   if (dialog.open) return;
   if (game) game.paused = true;
@@ -1095,7 +1111,7 @@ function focusWithoutScroll(el) {
   } catch {
     el.focus();
   }
-  if (el.closest('#pokemonContent')) el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  if (el.closest('#pokemonContent, #gamesScreen')) el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   // TV Bro may pan its WebView after focus even when the document cannot
   // normally scroll. Restore the fixed game viewport after that native step.
   requestAnimationFrame(() => window.scrollTo(0, 0));
@@ -1199,6 +1215,10 @@ function handleBackAction() {
     closeExitConfirmation();
   } else if (playerDialog.open) {
     playerDialog.close();
+  } else if (screens.cards.classList.contains('active')) {
+    PictureGame.open();
+  } else if (screens.pictures.classList.contains('active')) {
+    showScreen('games');
   } else if (screens.manage.classList.contains('active')) {
     if (!document.getElementById('manageConfirmation').classList.contains('hidden')) cancelPlayerAction();
     else {
@@ -1230,6 +1250,10 @@ function handleRemoteKey(event) {
   if (['left', 'right', 'up', 'down'].includes(action)) {
     event.preventDefault();
     event.stopPropagation();
+    if (screens.cards.classList.contains('active') && ['left','right'].includes(action)) {
+      if (!event.repeat) PictureGame.step(action === 'right' ? 1 : -1);
+      return;
+    }
     moveFocus(action);
     return;
   }
@@ -1307,6 +1331,10 @@ window.addEventListener('resize', () => window.scrollTo(0, 0));
 document.addEventListener('click', event => {
   const action = event.target.closest('[data-action]')?.dataset.action;
   if (action === 'open-listening') Listening.open();
+  if (action === 'open-pictures') {
+    game = null;
+    PictureGame.open();
+  }
   if (action === 'open-pokemon') Pokemon.open();
   if (action === 'open-stroke-game') StrokeGame.open();
   if (action === 'listening-back') Listening.back();
