@@ -37,6 +37,7 @@ let creatureSample = null;
 let creatureStopTimer = null;
 
 const screens = {
+  mic: document.getElementById('micScreen'),
   pokemon: document.getElementById('pokemonScreen'),
   listeningUnits: document.getElementById('listeningUnitsScreen'),
   listening: document.getElementById('listeningScreen'),
@@ -533,6 +534,7 @@ function renderScoreHistory(player, gameType) {
 }
 
 function showScreen(name) {
+  if (name !== 'mic') window.MicTest?.stop();
   if (name !== 'game') stopZhuyin();
   if (name !== 'listening') Listening.stop();
   if (name !== 'strokeGame') StrokeGame.leaveScreen();
@@ -1199,6 +1201,8 @@ function handleBackAction() {
     closeExitConfirmation();
   } else if (playerDialog.open) {
     playerDialog.close();
+  } else if (screens.mic.classList.contains('active')) {
+    showScreen('players');
   } else if (screens.manage.classList.contains('active')) {
     if (!document.getElementById('manageConfirmation').classList.contains('hidden')) cancelPlayerAction();
     else {
@@ -1307,6 +1311,8 @@ window.addEventListener('resize', () => window.scrollTo(0, 0));
 document.addEventListener('click', event => {
   const action = event.target.closest('[data-action]')?.dataset.action;
   if (action === 'open-listening') Listening.open();
+  if (action === 'mic-test') showScreen('mic');
+  if (action === 'mic-back') showScreen('players');
   if (action === 'open-pokemon') Pokemon.open();
   if (action === 'open-stroke-game') StrokeGame.open();
   if (action === 'listening-back') Listening.back();
@@ -1400,3 +1406,4 @@ function escapeHtml(value) {
 armBackHistoryGuard();
 renderHome();
 focusFirst();
+if (location.search.includes('mic=1')) showScreen('mic');

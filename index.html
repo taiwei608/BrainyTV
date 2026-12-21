@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <meta name="theme-color" content="#111827" />
   <title>Brainy Arena</title>
-  <link rel="stylesheet" href="styles.css?v=20261220-zhuyin" />
+  <link rel="stylesheet" href="styles.css?v=20261220-mic" />
 </head>
 <body>
   <main id="app" class="app-shell">
@@ -29,9 +29,27 @@
           <div class="inline-actions">
             <button class="btn secondary" data-action="add-player">＋ 新增玩家</button>
             <button class="btn danger" data-action="manage-player">玩家管理</button>
+            <button class="btn secondary" data-action="mic-test">麥克風測試</button>
             <button class="btn primary step-next" data-action="choose-game">下一步：選活動</button>
           </div>
         </section>
+      </div>
+    </section>
+
+    <section id="micScreen" class="screen" aria-labelledby="micTitle">
+      <div class="panel">
+        <p class="eyebrow">Brainy Arena　／　裝置測試</p>
+        <h1 id="micTitle">麥克風測試</h1>
+        <p id="micSupport"></p>
+        <p>按「開始收音」並允許權限。先安靜兩秒，再靠近遙控器說「一、二、三」。不用按語音搜尋鍵。</p>
+        <progress id="micMeter" max="100" value="0" aria-label="即時音量"></progress>
+        <p id="micStatus" role="status"></p>
+        <div class="inline-actions">
+          <button class="btn primary" id="micStart">開始收音</button>
+          <button class="btn secondary" id="micSpeech">測試中文辨識</button>
+          <button class="btn secondary" data-action="mic-back">返回首頁</button>
+        </div>
+        <p class="mic-note">收音只在本機測量音量，30 秒後自動停止，不儲存錄音。中文辨識可能由瀏覽器傳送語音到雲端，請由大人試唸「ㄅ、ㄆ、ㄇ、ㄈ」。</p>
       </div>
     </section>
 
@@ -293,6 +311,7 @@
   <script src="stroke-data.js?v=20260921" onerror="this.remove()"></script>
   <script src="stroke-game.js?v=20260922-auto-advance"></script>
   <script src="pokemon.js?v=20261012-quiz-type-icons"></script>
-  <script src="app.js?v=20261220-zhuyin"></script>
+  <script src="mic.js?v=20261220"></script>
+  <script src="app.js?v=20261220-mic"></script>
 </body>
 </html>
