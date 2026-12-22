@@ -40,6 +40,7 @@ let creatureSample = null;
 let creatureStopTimer = null;
 
 const screens = {
+  login: document.getElementById('loginScreen'),
   pictures: document.getElementById('picturesScreen'),
   cards: document.getElementById('cardsScreen'),
   pokemon: document.getElementById('pokemonScreen'),
@@ -1196,6 +1197,10 @@ function remoteKey(event) {
 let lastBackActionAt = 0;
 
 function handleBackAction() {
+  if (screens.login.classList.contains('active')) {
+    enterPin('delete');
+    return;
+  }
   // Some Android TV browsers emit both a key event and a history event for
   // one press. Treat those as the same action so a dialog is not opened and
   // immediately closed again.
@@ -1246,6 +1251,14 @@ function handleBackAction() {
 
 function handleRemoteKey(event) {
   const action = remoteKey(event);
+  if (screens.login.classList.contains('active') && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const digit = /^[0-9]$/.test(event.key) ? event.key : event.code?.match(/^(?:Digit|Numpad)([0-9])$/)?.[1];
+    if (digit || event.key === 'Backspace') {
+      event.preventDefault();
+      if (!event.repeat) enterPin(digit || 'delete', true);
+      return;
+    }
+  }
 
   if (['left', 'right', 'up', 'down'].includes(action)) {
     event.preventDefault();
@@ -1425,6 +1438,92 @@ function escapeHtml(value) {
   return String(value).replace(/[&<>'"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[ch]));
 }
 
+// This is a convenience gate for a static site. Public assets remain accessible.
+const FAMILY_KEY = 'brainyArena.family';
+const PIN_CHECK = '793721da8ecafd18c336ae73d71a363dfd2f5c9c726c48e86b2b73e1f321c0eb';
+const pinPad = document.getElementById('pinPad');
+const rememberDevice = document.getElementById('rememberDevice');
+const loginMessage = document.getElementById('loginMessage');
+let pin = '';
+let checkingPin = false;
+
+function drawPin(message = '') {
+  const dots = document.getElementById('pinDots');
+  dots.textContent = '●'.repeat(pin.length) + '○'.repeat(6 - pin.length);
+  dots.setAttribute('aria-label', `已輸入 ${pin.length} 位`);
+  loginMessage.textContent = message || (pin.length === 6 ? '按「登入」開始' : '請輸入 6 位數字');
+}
+
+async function verifyFamilyPin(value) {
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', encoder.encode(value), 'PBKDF2', false, ['deriveBits']);
+  const bytes = await crypto.subtle.deriveBits({
+    name: 'PBKDF2', salt: encoder.encode('brainytv-family-v1'), iterations: 120000, hash: 'SHA-256'
+  }, key, 256);
+  return Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('') === PIN_CHECK;
+}
+
+function openPlayers() {
+  pin = '';
+  drawPin();
+  renderHome();
+  showScreen('players');
+}
+
+async function enterPin(key, keyboard = false) {
+  if (checkingPin) return;
+  if (key === 'delete') pin = pin.slice(0, -1);
+  else if (/^[0-9]$/.test(key) && pin.length < 6) pin += key;
+  drawPin();
+  if (keyboard && pin.length === 6) focusWithoutScroll(pinPad.querySelector('[data-pin="submit"]'));
+  if (key !== 'submit' || pin.length !== 6) return;
+
+  checkingPin = true;
+  drawPin('驗證中…');
+  let valid;
+  try {
+    valid = await verifyFamilyPin(pin);
+  } catch {
+    drawPin('請使用支援 HTTPS 的瀏覽器及安全網址');
+    return;
+  } finally {
+    checkingPin = false;
+  }
+  if (!valid) {
+    pin = '';
+    drawPin('密碼不對，請再試一次');
+    focusFirst(pinPad);
+    return;
+  }
+  if (rememberDevice.getAttribute('aria-pressed') === 'true') {
+    try { localStorage.setItem(FAMILY_KEY, PIN_CHECK); } catch { /* Only this page stays unlocked. */ }
+  }
+  openPlayers();
+}
+
+pinPad.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (button) enterPin(button.dataset.pin || button.textContent);
+});
+rememberDevice.addEventListener('click', () => {
+  rememberDevice.setAttribute('aria-pressed', String(rememberDevice.getAttribute('aria-pressed') !== 'true'));
+});
+document.getElementById('logoutDevice').addEventListener('click', () => {
+  try { localStorage.removeItem(FAMILY_KEY); } catch { /* Storage unavailable. */ }
+  location.reload();
+});
+window.addEventListener('storage', event => {
+  if ((event.key === FAMILY_KEY || event.key === null) && !event.newValue) location.reload();
+});
+window.addEventListener('pageshow', event => {
+  if (event.persisted) location.reload();
+});
+
 armBackHistoryGuard();
-renderHome();
-focusFirst();
+let remembered = false;
+try { remembered = localStorage.getItem(FAMILY_KEY) === PIN_CHECK; } catch { /* Require login. */ }
+if (remembered) openPlayers();
+else {
+  drawPin();
+  focusFirst(pinPad);
+}

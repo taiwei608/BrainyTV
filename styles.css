@@ -617,3 +617,18 @@ button { transition: transform .12s ease, outline-color .12s ease, box-shadow .1
 .picture-quiz .feedback { font-size:3.3vh; line-height:1.4; min-height:3em; padding:0 1vw; }
 .picture-quiz .answer-btn { font-size:5vh; padding:0; line-height:1.2; }
 #pictureArt img,.picture-quiz .answer-btn img { max-height:25vh; max-width:22vw; object-fit:contain; }
+
+/* Family sign-in */
+#loginScreen.active { display: flex; overflow: auto; padding: 6px; }
+.family-panel { margin: auto; width: min(100%, 52vh + 110px, 540px); padding: clamp(16px, 3vh, 36px); text-align: center; }
+.family-panel .brand-lockup { justify-content: center; }
+#loginTitle { font-size: clamp(24px, 4.5vh, 48px); margin: 1.6vh 0 0; }
+#pinDots { color: #67e8f9; font-size: clamp(22px, 4vh, 42px); letter-spacing: .32em; padding-left: .32em; }
+#loginMessage { color: #fde68a; font-size: clamp(16px, 2.4vh, 24px); margin: .4vh 0 2vh; }
+#pinPad { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(12px, 2vh, 20px); }
+#pinPad .btn { padding: 0; min-height: clamp(46px, 8vh, 86px); font-size: clamp(22px, 4vh, 42px); border-radius: 16px; touch-action: manipulation; }
+#pinPad [data-pin] { font-size: clamp(16px, 2.8vh, 28px); }
+#rememberDevice { background: transparent; box-shadow: none; border: none; padding: 6px 12px; margin-top: 2vh; font-size: clamp(16px, 2.4vh, 24px); }
+#rememberDevice::before { content: "□"; margin-right: .5em; }
+#rememberDevice[aria-pressed="true"]::before { content: "✓"; color: #67e8f9; }
+.family-panel button:focus { outline: 4px solid var(--focus); outline-offset: 3px; }

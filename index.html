@@ -6,11 +6,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <meta name="theme-color" content="#111827" />
   <title>Brainy Arena</title>
-  <link rel="stylesheet" href="styles.css?v=picture-history1" />
+  <link rel="stylesheet" href="styles.css?v=family1" />
 </head>
 <body>
   <main id="app" class="app-shell">
-    <section id="playerScreen" class="screen active" aria-labelledby="playerTitle">
+    <section id="loginScreen" class="screen active" aria-labelledby="loginTitle">
+      <div class="panel family-panel">
+        <div class="brand-lockup"><span class="brand-symbol" aria-hidden="true">B</span><p class="eyebrow">BRAINY ARENA</p></div>
+        <h1 id="loginTitle">輸入家庭密碼</h1>
+        <div id="pinDots" aria-live="polite"></div>
+        <p id="loginMessage" role="status">請輸入 6 位數字</p>
+        <div id="pinPad">
+          <button class="btn">1</button><button class="btn">2</button><button class="btn">3</button>
+          <button class="btn">4</button><button class="btn">5</button><button class="btn">6</button>
+          <button class="btn">7</button><button class="btn">8</button><button class="btn">9</button>
+          <button class="btn secondary" data-pin="delete">退格</button><button class="btn">0</button>
+          <button class="btn primary" data-pin="submit">登入</button>
+        </div>
+        <button class="btn" id="rememberDevice" aria-pressed="true">記住這台裝置</button>
+      </div>
+    </section>
+    <section id="playerScreen" class="screen" aria-labelledby="playerTitle">
       <header class="topbar">
         <div>
           <div class="brand-lockup">
@@ -220,7 +236,10 @@
             <button class="btn danger" data-action="confirm-player-action">確定</button>
           </div>
         </div>
-        <div id="manageDoneActions" class="dialog-actions"><button class="btn secondary" data-action="close-manage">完成，回玩家首頁</button></div>
+        <div id="manageDoneActions" class="dialog-actions">
+          <button class="btn secondary" data-action="close-manage">完成，回玩家首頁</button>
+          <button class="btn secondary" id="logoutDevice">登出此裝置</button>
+        </div>
       </section>
     </section>
 
@@ -338,6 +357,6 @@
   <script src="pokemon.js?v=20261012-quiz-type-icons"></script>
   <script src="picture-words.js?v=2"></script>
   <script src="picture-game.js?v=history1"></script>
-  <script src="app.js?v=picture-history1"></script>
+  <script src="app.js?v=family2"></script>
 </body>
 </html>
